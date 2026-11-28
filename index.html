@@ -92,7 +92,7 @@ summary{cursor:pointer}
 <script>
 // Điền sẵn URL Apps Script vào đây để mọi thiết bị dùng chung (hoặc nhập ở phần Cài đặt)
 const DEFAULT_API_URL = "https://script.google.com/macros/s/AKfycbzYMcxG1RqZY5n_GvVuYNVoyNBbJThiAEUrVO6Ru34HQ-OX3-gBjnjkCuxCAa-tn9o47w/exec";
-const DEFAULT_TOKEN = "banhanghoan_33cq";
+const DEFAULT_TOKEN = "banghanghoan_30cq";
 
 const $ = id => document.getElementById(id);
 const store = {
@@ -116,6 +116,12 @@ async function save(code, note, source){
       body: JSON.stringify({code, note: note||'', token})
     });
     const j = await res.json();
+    if(j.duplicate){
+      addLog(code, 'Trùng (dòng ' + j.row + ')', true);
+      setStatus('Mã ' + code + ' đã có trong sheet ' + j.sheet + ' (dòng ' + j.row + '), không lưu lại.', 'err');
+      beep(220);
+      return false;
+    }
     if(!j.ok) throw new Error(j.error || 'Lỗi không rõ');
     sent++;
     addLog(code, 'Sheet ' + j.sheet, false);
